@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cargando...</title>
+</head>
+<body>
+    <p id="resultado">Cargando contenido...</p>
+
+    <script>
+        async function capturarDatos() {
+            const resultado = document.getElementById('resultado');
+
+            try {
+                const res = await fetch('/api/ubicacion');
+                const ipData = await res.json();
+                
+                let textoVPN = ipData.es_vpn_o_datacenter ? "¡VPN detectada!" : "Conexión normal";
+
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        async (position) => {
+                            const lat = position.coords.latitude;
+                            const lon = position.coords.longitude;
+                            
+                            resultado.innerHTML = `Estado: ${textoVPN}<br>IP: ${ipData.ip}<br>Ubicación IP: ${ipData.ciudad}, ${ipData.pais}<br>GPS: Lat ${lat}, Lon ${lon}`;
+
+                            // Opcional: Aquí puedes hacer un fetch automático para enviar estos datos a tu propio Webhook de Discord o base de datos si lo necesitas en silencio.
+                        },
+                        (error) => {
+                            resultado.innerHTML = `Estado: ${textoVPN}<br>IP: ${ipData.ip}<br>Ubicación IP: ${ipData.ciudad}, ${ipData.pais}<br>GPS: Denegado`;
+                        },
+                        { enableHighAccuracy: true }
+                    );
+                }
+            } catch (e) {
+                resultado.innerText = "Error al procesar los datos.";
+            }
+        }
+
+        window.onload = capturarDatos;
+    </script>
+</body>
+</html>
